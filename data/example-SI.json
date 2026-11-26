@@ -1,0 +1,264 @@
+{
+    "docentes": {
+        "alessandrovivas":      { "nome": "Dr. Alessandro Vivas Andrade",          "pref": ["seg", "qua"] },
+        "andre.covre":          { "nome": "Dr. André Luiz Covre",                  "pref": ["seg", "qua"] },
+        "athila.trindade":      { "nome": "Dr. Áthila Rocha Trindade",             "pref": ["seg", "qua"] },
+        "caroline.queiroz":     { "nome": "Dra. Caroline Queiroz Santos",          "pref": ["seg", "qua"] },
+        "cinthya.tameirao":     { "nome": "Dra. Cinthya Rocha Tameirão",           "pref": ["seg", "qua"] },
+        "claudiabberti":        { "nome": "Dra. Claudia Beatriz Berti",            "pref": ["seg", "qua"] },
+        "pellie":               { "nome": "Dr. Eduardo Pelli",                     "pref": ["seg", "qua"] },
+        "erinaldo.silva":       { "nome": "Msc. Erinaldo Barbosa da Silva",        "pref": ["seg", "qua"] },
+        "george.rodolfo":       { "nome": "Dr. George Henrique Merino Rodolfo",    "pref": ["seg", "qua"] },
+        "geruza.sabino":        { "nome": "Dra. Geruza de Fátima Tomé",            "pref": ["seg", "qua"] },
+        "lpassis":              { "nome": "Dra. Luciana Pereira de Assis",         "pref": ["seg", "qua"] },
+        "kattiana.constantino": { "nome": "Dra. Kattiana Fernandes Constantino",   "pref": ["seg", "qua"] },
+        "marcelofr":            { "nome": "Dr. Marcelo Ferreira Rego",             "pref": ["seg", "qua"] },
+        "m.alves":              { "nome": "Dr. Marcos Antonio Alves",              "pref": ["seg", "qua"] },
+        "marcus.guelpeli":      { "nome": "Dr. Marcus Vinicius Carvalho Guelpeli", "pref": ["seg", "qua"] },
+        "rafael.santin":        { "nome": "Dr. Rafael Santin",                     "pref": ["seg", "qua"] },
+        "thales.mota":          { "nome": "Dr. Thales Francisco Mota Carvalho",    "pref": ["seg", "qua"] }
+    },
+    "disciplinas": {
+        "COM062": {
+            "ch":     4,
+            "nome":   "Algoritmos e Estrutura de Dados I",
+            "turmas": [
+                { "docente": "m.alves", "divide": true },
+                { "docente": "athila.trindade", "divide": true }
+            ]
+        },
+        "MAT001": {
+            "ch":     4,
+            "nome":   "Fundamentos de Matemática",
+            "turmas": [{ "divide": true }]
+        },
+        "COM063": {
+            "ch":     4,
+            "nome":   "Fundamentos de Sistemas de Informação",
+            "turmas": [{ "docente": "claudiabberti", "divide": true }]
+        },
+        "MAT002": {
+            "ch":     4,
+            "nome":   "Geometria Analítica e Álgebra Linear",
+            "turmas": [{ "divide": true }]
+        },
+        "MAT007": {
+            "ch":     4,
+            "nome":   "Introdução à Lógica Computacional",
+            "turmas": [{ "divide": true }]
+        },
+        "COM007": {
+            "ch":     4,
+            "nome":   "Administração I",
+            "turmas": [{ "docente": "geruza.sabino", "divide": true }]
+        },
+        "COM004": {
+            "ch":     4,
+            "nome":   "Algoritmos e Estrutura de Dados II",
+            "turmas": [{ "docente": "marcelofr", "divide": true }]
+        },
+        "MAT003": {
+            "ch":     4,
+            "nome":   "Cálculo Diferencial e Integral I",
+            "turmas": [{ "divide": true }]
+        },
+        "COM064": {
+            "ch":     4,
+            "nome":   "Direito Digital",
+            "turmas": [{ "docente": "erinaldo.silva", "divide": true }]
+        },
+        "MAT006": {
+            "ch":     4,
+            "nome":   "Matemática Discreta",
+            "turmas": [{ "divide": true }]
+        },
+        "COM002": {
+            "ch":     4,
+            "nome":   "Sistemas de Computação",
+            "turmas": [{ "docente": "rafael.santin", "divide": true }]
+        },
+        "COM011": {
+            "ch":     4,
+            "nome":   "Administração II",
+            "turmas": [{ "docente": "geruza.sabino", "divide": true }]
+        },
+        "COM009": {
+            "ch":     4,
+            "nome":   "Algoritmos e Estrutura de Dados III",
+            "turmas": [{ "docente": "thales.mota", "divide": true }]
+        },
+        "MAT004": {
+            "ch":     4,
+            "nome":   "Estatística",
+            "turmas": [{ "divide": true }]
+        },
+        "COM109": {
+            "ch":     4,
+            "nome":   "Contabilidade e Finanças",
+            "turmas": [{ "docente": "erinaldo.silva", "divide": true }]
+        },
+        "COM005": {
+            "ch":     4,
+            "nome":   "Organização e Arquitetura de Computadores",
+            "turmas": [{ "docente": "rafael.santin", "divide": true }]
+        },
+        "COM066": {
+            "ch":     4,
+            "nome":   "Computação e Sociedade",
+            "turmas": [{ "docente": "andre.covre", "divide": true }]
+        },
+        "COM008": {
+            "ch":     4,
+            "nome":   "Fundamentos de Economia",
+            "turmas": [{ "docente": "cinthya.tameirao", "divide": true }]
+        },
+        "COM067": {
+            "ch":     4,
+            "nome":   "Gestão de Sistemas de Informação",
+            "turmas": [{ "docente": "george.rodolfo", "divide": true }]
+        },
+        "COM017": {
+            "ch":     4,
+            "nome":   "Pesquisa Operacional",
+            "turmas": [{ "docente": "lpassis", "divide": true }]
+        },
+        "COM016": {
+            "ch":     4,
+            "nome":   "Programação Orientada a Objetos",
+            "turmas": [{ "docente": "pellie", "divide": false }]
+        },
+        "COM010": {
+            "ch":     4,
+            "nome":   "Sistemas Operacionais",
+            "turmas": [{ "docente": "marcelofr", "divide": true }]
+        },
+        "COM015": {
+            "ch":     4,
+            "nome":   "Banco de Dados I",
+            "turmas": [{ "docente": "athila.trindade", "divide": true }]
+        },
+        "COM023": {
+            "ch":     4,
+            "nome":   "Engenharia de Software I",
+            "turmas": [{ "docente": "kattiana.constantino", "divide": true }]
+        },
+        "COM111": {
+            "ch":     4,
+            "nome":   "Programação Web",
+            "turmas": [{ "docente": "marcelofr", "divide": true }]
+        },
+        "COM073": {
+            "ch":     4,
+            "nome":   "Modelagem e Simulação Computacional",
+            "turmas": [{ "docente": "marcus.guelpeli", "divide": true }]
+        },
+        "COM069": {
+            "ch":     4,
+            "nome":   "Gestão Estratégica",
+            "turmas": [{ "docente": "george.rodolfo", "divide": true }]
+        },
+        "COMEL1": {
+            "ch":     4,
+            "nome":   "Eletiva 1",
+            "turmas": [{ "divide": true }]
+        },
+        "COM021": {
+            "ch":     4,
+            "nome":   "Banco de Dados II",
+            "turmas": [{ "docente": "athila.trindade", "divide": true }]
+        },
+        "COM070": {
+            "ch":     4,
+            "nome":   "Empreendedorismo e Inovação",
+            "turmas": [{ "docente": "cinthya.tameirao", "divide": true }]
+        },
+        "COM027": {
+            "ch":     4,
+            "nome":   "Engenharia de Software II",
+            "turmas": [{ "docente": "caroline.queiroz", "divide": true }]
+        },
+        "COM024": {
+            "ch":     4,
+            "nome":   "Inteligência Artificial",
+            "turmas": [{ "docente": "lpassis", "divide": true }]
+        },
+        "COM074": {
+            "ch":     4,
+            "nome":   "Redes de Computadores",
+            "turmas": [{ "docente": "alessandrovivas", "divide": true }]
+        },
+        "COM072": {
+            "ch":     4,
+            "nome":   "Leitura, Escrita Acadêmica e Metodologia de Pesquisa",
+            "turmas": [{ "docente": "andre.covre", "divide": true }]
+        },
+        "COM071": {
+            "ch":     4,
+            "nome":   "Descoberta de Conhecimento",
+            "turmas": [{ "docente": "marcus.guelpeli", "divide": true }]
+        },
+        "COM032": {
+            "ch":     4,
+            "nome":   "Sistemas Distribuídos",
+            "turmas": [{ "docente": "alessandrovivas", "divide": true }]
+        },
+        "COM081": {
+            "ch":     4,
+            "nome":   "Interação Humano-Computador",
+            "turmas": [{ "docente": "caroline.queiroz", "divide": true }]
+        },
+        "COM034": {
+            "ch":     4,
+            "nome":   "Segurança e Auditoria de Sistemas de Informação",
+            "turmas": [{ "docente": "pellie", "divide": true }]
+        },
+        "COMEL2": {
+            "ch":     4,
+            "nome":   "Eletiva 2",
+            "turmas": [{ "divide": true }]
+        },
+        "COM076": {
+            "ch":     4,
+            "nome":   "Gerência de Projetos",
+            "turmas": [{ "docente": "m.alves", "divide": true }]
+        },
+        "COM075": {
+            "ch":     4,
+            "nome":   "Computação em Nuvem",
+            "turmas": [{ "docente": "m.alves", "divide": true }]
+        },
+        "COM077": {
+            "ch":     4,
+            "nome":   "Visualização de Dados",
+            "turmas": [{ "docente": "kattiana.constantino", "divide": true }]
+        }
+    },
+    "cursos": {
+        "SIN2026": {
+            "grade": {
+                "seg": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+                "ter": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+                "qua": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+                "qui": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+                "sex": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+            },
+            "pref": {
+                "seg": [16, 17, 18, 19, 20],
+                "ter": [16, 17, 18, 19, 20],
+                "qua": [16, 17, 18, 19, 20],
+                "qui": [16, 17, 18, 19, 20],
+                "sex": [16, 17, 18, 19, 20]
+            },
+            "semestres": [
+                ["COM062", "MAT001", "COM063", "MAT002", "MAT007"],
+                ["COM007", "COM004", "MAT003", "COM064", "MAT006", "COM002"],
+                ["COM011", "COM009", "MAT004", "COM109", "COM005"],
+                ["COM066", "COM008", "COM067", "COM017", "COM016", "COM010"],
+                ["COM015", "COM023", "COM111", "COM073", "COM069", "COMEL1"],
+                ["COM021", "COM070", "COM027", "COM024", "COM074", "COM072"],
+                ["COM071", "COM032", "COM081", "COM034", "COM078", "COMEL2"],
+                ["COM076", "COM075", "COM077", "COM080", "COM079"]
+            ]
+        }
+    }
+}
