@@ -256,8 +256,8 @@
                 ["COM066", "COM008", "COM067", "COM017", "COM016", "COM010"],
                 ["COM015", "COM023", "COM111", "COM073", "COM069", "COMEL1"],
                 ["COM021", "COM070", "COM027", "COM024", "COM074", "COM072"],
-                ["COM071", "COM032", "COM081", "COM034", "COM078", "COMEL2"],
-                ["COM076", "COM075", "COM077", "COM080", "COM079"]
+                ["COM071", "COM032", "COM081", "COM034", "COMEL2"],
+                ["COM076", "COM075", "COM077"]
             ]
         }
     }
