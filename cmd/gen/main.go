@@ -27,7 +27,10 @@ func main() {
 	}
 
 	var b yattm.BinForm
-	b.Init(&w)
+	if err := b.Init(&w); err != nil {
+		fmt.Println(err)
+		return
+	}
 
 	buf, _ := b.MarshalBinary()
 	if err := os.WriteFile(output, buf, 0o666); err != nil {
