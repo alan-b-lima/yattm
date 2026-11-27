@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdio.h>
+
 #include "vendor/integers.hpp"
 
 using Prof  = uint32;
