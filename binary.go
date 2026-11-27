@@ -225,7 +225,7 @@ func (b *BinForm) Init(w *WebForm) error {
 // AppendBinary marshals and appends the problem into an existing byte slice.
 // See [BinForm.MarshalBinary] for the complete specification.
 func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
-	p = slices.Grow(p, 16+len(b.repr))
+	p = slices.Grow(p, 32+len(b.repr))
 
 	p = append(p, Name...)
 	p = append(p, Major, Minor, Patch)
@@ -235,6 +235,7 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 	p = append(p, b.numPPC, b.numSem, b.numDay, b.numTime)
 
 	p = append(p[:], b.repr...)
+	p = append(p, make([]byte, 32)...)
 
 	return p, nil
 }
@@ -243,13 +244,13 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 // into two parts, the header and the body, the header is fixed size and the
 // body size can be determined by the header.
 //
-// The header is 16 bytes, layed out as follows, in terms of bytes:
+// The header is 32 bytes, layed out as follows, in terms of bytes:
 //
-//	//  0                   1
-//	//  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5
-//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-//	// |  Magic  | Ver | P | M |C|S|D|H|
-//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+//	//  0                   1                   2                   3
+//	//  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+//	// |  Magic  | Ver | P | M |C|S|D|H|           Reserved            |
+//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 //
 // Each field means:
 //
@@ -261,6 +262,7 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 //   - S: is the number of semesters, 1 byte.
 //   - D: is the number of days, 1 byte.
 //   - H: is the number of time slots, 1 byte.
+//   - Reserved: is reserved for future use, 16 bytes.
 //
 // The body is layed out in the following order, each matrix with its
 // respective size.
