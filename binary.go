@@ -87,8 +87,8 @@ func (b *BinForm) Init(w *WebForm) error {
 		numSem   = 0
 		numDay   = int(Saturday) - int(Monday) + 1
 
-		minTime = T08
-		maxTime = T22
+		minTime = TMin
+		maxTime = TMax
 		numTime = int(maxTime - minTime + 1)
 	)
 
@@ -172,10 +172,6 @@ func (b *BinForm) Init(w *WebForm) error {
 	for _, subject := range w.Subjects {
 		for _, class := range subject.Classes {
 			m := class.M
-			p, in := profs[class.Prof]
-			if !in {
-				return fmt.Errorf("professor $+q does not exists")
-			}
 
 			for d, h := range class.Alloc.Seq() {
 				b.setPreAllocated(m, int(d), int(h-minTime))
@@ -184,7 +180,14 @@ func (b *BinForm) Init(w *WebForm) error {
 				b.setSplit(m)
 			}
 			b.setWorkload(m, uint8(subject.Workload))
-			b.setProfLectures(p, m)
+
+			if class.Prof != "" {
+				p, in := profs[class.Prof]
+				if !in {
+					return fmt.Errorf("professor %+q of subject %+q does not exists", class.Prof, subject.Code)
+				}
+				b.setProfLectures(p, m)
+			}
 		}
 	}
 
@@ -195,7 +198,7 @@ func (b *BinForm) Init(w *WebForm) error {
 			for _, code := range sem {
 				subject, in := subjects[code]
 				if !in {
-					return fmt.Errorf("subject +q does not exist")
+					return fmt.Errorf("subject %+q does not exist", code)
 				}
 
 				for _, class := range w.Subjects[subject].Classes {
@@ -233,10 +236,9 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 	p = binary.LittleEndian.AppendUint16(p, b.numProf)
 	p = binary.LittleEndian.AppendUint16(p, b.numClass)
 	p = append(p, b.numPPC, b.numSem, b.numDay, b.numTime)
+	p = append(p, make([]byte, 16)...)
 
-	p = append(p[:], b.repr...)
-	p = append(p, make([]byte, 32)...)
-
+	p = append(p, b.repr...)
 	return p, nil
 }
 
