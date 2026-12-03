@@ -68,7 +68,7 @@ public:
     Params() {};
     ~Params();
 
-    int Resize(int32 Profs, int32 Classes, int32 PPCs, int32 Sems, int32 Days, int32 Times);
+    int Resize(int32 Profs, int32 Classes, int32 PPCs, int32 Sems, int32 Days, int32 Times, int32 MinTime);
 
     byte *Bytes() const;
     usize Size() const;
@@ -79,6 +79,7 @@ public:
     Sem   Sems() const;
     Day   Days() const;
     Time  Times() const;
+    Time  MinTime() const;
 
     int  Workload(Class m) const;
     bool Split(Class m) const;

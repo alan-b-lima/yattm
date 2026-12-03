@@ -16,6 +16,7 @@ struct pInternal {
     int32 NumSem;
     int32 NumDay;
     int32 NumTime;
+    int32 MinTime;
 
     int32 MatWorkload;
     int32 MatSplit;
@@ -35,14 +36,15 @@ Params::~Params() {
     free(this->Internal);
 }
 
-int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H) {
+int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H, int32 t) {
     bool WithinRange = true &&
         P < MAX_PROF  &&
         M < MAX_CLASS &&
         C < MAX_PPC   &&
         S < MAX_SEM   &&
         D < MAX_DAY   &&
-        H < MAX_TIME;
+        H < MAX_TIME  &&
+        t < MAX_TIME;
 
     if (!WithinRange) {
         return -1;
@@ -111,6 +113,7 @@ Sem   Params::Sems()    const { return static_cast<pInternal*>(this->Internal)->
 PPC   Params::PPCs()    const { return static_cast<pInternal*>(this->Internal)->NumPPC; }
 Day   Params::Days()    const { return static_cast<pInternal*>(this->Internal)->NumDay; }
 Time  Params::Times()   const { return static_cast<pInternal*>(this->Internal)->NumTime; }
+Time  Params::MinTime() const { return static_cast<pInternal*>(this->Internal)->MinTime; }
 
 int Params::Workload(Class m) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);

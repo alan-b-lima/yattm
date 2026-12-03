@@ -29,14 +29,14 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
     }
 
     const char Days[][4] = { "seg", "ter", "qua", "qui", "sex", "sab" };
-    Time       Base      = 8;
+    Time       Base      = P.MinTime();
     char       Buf[1024];
 
     Vars V{};
     for (Class m = 0; m < P.Classes(); m++) {
         for (Day d = 0; d < P.Days(); d++) {
             for (Time h = 0; h < P.Times(); h++) {
-                std::sprintf(Buf, "%03u_%s%02u", m, Days[d], h + Base);
+                std::sprintf(Buf, "%03u_%s%02u", m, Days[d], h+Base);
                 V.Schedule[{ m, d, h }] = M.addVar(0.0, GRB_INFINITY, 0.0, GRB_BINARY, Buf);
             }
         }
@@ -58,7 +58,7 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
 
     for (Class m = 0; m < P.Classes(); m++) {
         for (Day d = 0; d < P.Days(); d++) {
-            std::sprintf(Buf, "aux1%u_%s", m, Days[d]);
+            std::sprintf(Buf, "aux2%u_%s", m, Days[d]);
             V.AuxConsecTime[{ m, d }] =  M.addVar(0.0, GRB_INFINITY, 0.0, GRB_INTEGER, Buf);
         }
     }

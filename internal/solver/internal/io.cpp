@@ -25,6 +25,7 @@ typedef union {
         uint8  S;
         uint8  D;
         uint8  H;
+        uint8  t;
     } Lit;
     uint8 Raw[32];
 } Header;
@@ -51,7 +52,8 @@ static int ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, 
         Header.Lit.C,
         Header.Lit.S,
         Header.Lit.D,
-        Header.Lit.H
+        Header.Lit.H,
+        Header.Lit.t
     );
     if (Err < 0) {
         return 4;
