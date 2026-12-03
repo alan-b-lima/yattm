@@ -8,7 +8,7 @@
 Solver::Solver() {
     GRBEnv *Env = new GRBEnv{ true };
 
-    Env->set(GRB_IntParam_OutputFlag, 1);
+    Env->set(GRB_IntParam_LogToConsole, 0);
     Env->start();
 
     this->Internal = Env;
@@ -22,7 +22,10 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
     GRBModel M{ (GRBEnv*)(this->Internal) };
 
     if (LogFile != nullptr) {
+        M.set(GRB_IntParam_LogToConsole, 0);
         M.set(GRB_StringParam_LogFile, LogFile);
+    } else {
+        M.set(GRB_IntParam_LogToConsole, 1);
     }
 
     const char Days[][4] = { "seg", "ter", "qua", "qui", "sex", "sab" };
