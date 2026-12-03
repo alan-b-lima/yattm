@@ -37,7 +37,7 @@ class Schedule {
     void *Internal;
 
 public:
-    Schedule() {};
+    Schedule() :Internal{ nullptr } {};
     ~Schedule();
 
     void Resize(int32 Classes, int32 Days, int32 Times);
@@ -65,7 +65,7 @@ private:
     void *Internal;
 
 public:
-    Params() {};
+    Params() :Internal{ nullptr } {};
     ~Params();
 
     int Resize(int32 Profs, int32 Classes, int32 PPCs, int32 Sems, int32 Days, int32 Times, int32 MinTime);
