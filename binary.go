@@ -55,6 +55,8 @@ type BinForm struct {
 	numDay   uint8
 	numTime  uint8
 
+	minTime uint8
+
 	// mat* fields are bit-offset relative pointers to the rep byte slice. All
 	// matrices are dense, which is known to be wasteful compared to and sparse
 	// representation in some cases, but it makes transport and indexing much
@@ -82,22 +84,41 @@ var ErrTooMany = errors.New("too large")
 func (b *BinForm) Init(w *WebForm) error {
 	var (
 		numProf  = len(w.Profs)
-		numClass = 0
+		numClass int
 		numPPC   = len(w.Courses)
-		numSem   = 0
-		numDay   = int(Saturday) - int(Monday) + 1
+		numSem   int
 
-		minTime = TMin
-		maxTime = TMax
-		numTime = int(maxTime - minTime + 1)
+		numDay     = int(Saturday) - int(Monday) + 1
+		includeSat bool
+
+		numTime int
+		minTime = TMax
+		maxTime = TMin
 	)
 
 	for _, subject := range w.Subjects {
 		numClass += len(subject.Classes)
+		for _, class := range subject.Classes {
+			for d, h := range class.Alloc.Seq() {
+				minTime = min(minTime, h)
+				maxTime = max(maxTime, h)
+				includeSat = includeSat || d == Saturday
+			}
+		}
 	}
 	for _, course := range w.Courses {
 		numSem = max(numSem, len(course.Sems))
+		for d, h := range course.Allow.Seq() {
+			minTime = min(minTime, h)
+			maxTime = max(maxTime, h)
+			includeSat = includeSat || d == Saturday
+		}
 	}
+
+	if !includeSat {
+		numDay--
+	}
+	numTime = int(maxTime - minTime + 1)
 
 	switch {
 	case numProf > MaxProfs:
@@ -144,6 +165,7 @@ func (b *BinForm) Init(w *WebForm) error {
 		numSem:            uint8(numSem),
 		numDay:            uint8(numDay),
 		numTime:           uint8(numTime),
+		minTime:           uint8(minTime),
 		matWorkload:       offsetWorkload,
 		matSplit:          offsetDivide,
 		matPreAllocated:   offsetPreAlloc,
@@ -154,8 +176,6 @@ func (b *BinForm) Init(w *WebForm) error {
 		matSlotPreference: offsetSlotPref,
 		repr:              make([]byte, (offsetEnd-1)/8+1),
 	}
-
-	*b = bn
 
 	var (
 		profs    = make(map[string]int, len(w.Profs))
@@ -174,19 +194,19 @@ func (b *BinForm) Init(w *WebForm) error {
 			m := class.M
 
 			for d, h := range class.Alloc.Seq() {
-				b.setPreAllocated(m, int(d), int(h-minTime))
+				bn.setPreAllocated(m, int(d), int(h-minTime))
 			}
 			if class.Split {
-				b.setSplit(m)
+				bn.setSplit(m)
 			}
-			b.setWorkload(m, uint8(subject.Workload))
+			bn.setWorkload(m, uint8(subject.Workload))
 
 			if class.Prof != "" {
 				p, in := profs[class.Prof]
 				if !in {
 					return fmt.Errorf("professor %+q of subject %+q does not exists", class.Prof, subject.Code)
 				}
-				b.setProfLectures(p, m)
+				bn.setProfLectures(p, m)
 			}
 		}
 	}
@@ -202,15 +222,17 @@ func (b *BinForm) Init(w *WebForm) error {
 				}
 
 				for _, class := range w.Subjects[subject].Classes {
-					b.setInPPCSemester(c, s, class.M)
+					bn.setInPPCSemester(c, s, class.M)
 				}
 			}
 		}
 		for d, h := range course.Allow.Seq() {
-			b.setSlotAllowed(c, int(d), int(h-minTime))
+			bn.setSlotAllowed(c, int(d), int(h-minTime))
 		}
 		for d, h := range course.Pref.Seq() {
-			b.setSlotPreference(c, int(d), int(h-minTime))
+			if course.Allow.At(d, h) {
+				bn.setSlotPreference(c, int(d), int(h-minTime))
+			}
 		}
 	}
 
@@ -218,10 +240,13 @@ func (b *BinForm) Init(w *WebForm) error {
 		p := prof.P
 
 		for d := range prof.Pref.Seq() {
-			b.setProfPreference(p, int(d))
+			if includeSat || d != Saturday {
+				bn.setProfPreference(p, int(d))
+			}
 		}
 	}
 
+	*b = bn
 	return nil
 }
 
@@ -235,8 +260,8 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 
 	p = binary.LittleEndian.AppendUint16(p, b.numProf)
 	p = binary.LittleEndian.AppendUint16(p, b.numClass)
-	p = append(p, b.numPPC, b.numSem, b.numDay, b.numTime)
-	p = append(p, make([]byte, 16)...)
+	p = append(p, b.numPPC, b.numSem, b.numDay, b.numTime, b.minTime)
+	p = append(p, make([]byte, 15)...)
 
 	p = append(p, b.repr...)
 	return p, nil
@@ -251,7 +276,7 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 //	//  0                   1                   2                   3
 //	//  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 //	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-//	// |  Magic  | Ver | P | M |C|S|D|H|           Reserved            |
+//	// |  Magic  | Ver | P | M |C|S|D|H|t|          Reserved           |
 //	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 //
 // Each field means:
@@ -264,6 +289,7 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 //   - S: is the number of semesters, 1 byte.
 //   - D: is the number of days, 1 byte.
 //   - H: is the number of time slots, 1 byte.
+//   - t: is the starting of allowed time, 1 byte.
 //   - Reserved: is reserved for future use, 16 bytes.
 //
 // The body is layed out in the following order, each matrix with its
