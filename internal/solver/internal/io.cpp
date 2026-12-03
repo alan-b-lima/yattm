@@ -13,20 +13,20 @@ static_assert(std::endian::native == std::endian::little);
 
 typedef union {
     struct {
-        uint8_t Magic[5];
+        uint8 Magic[5];
         struct {
-            uint8_t Major;
-            uint8_t Minor;
-            uint8_t Patch;
+            uint8 Major;
+            uint8 Minor;
+            uint8 Patch;
         } Ver;
-        uint16_t P;
-        uint16_t M;
-        uint8_t  C;
-        uint8_t  S;
-        uint8_t  D;
-        uint8_t  H;
+        uint16 P;
+        uint16 M;
+        uint8  C;
+        uint8  S;
+        uint8  D;
+        uint8  H;
     } Lit;
-    uint8_t Raw[32];
+    uint8 Raw[32];
 } Header;
 
 static int ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, size Sz)) {
@@ -35,14 +35,14 @@ static int ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, 
 
     N = Read(H, (void*)(Header.Raw), sizeof(Header));
     if (N < 0 || usize(N) != sizeof(Header)) {
-        return -1;
+        return 1;
     }
 
     if (strncmp("YATTM", (char*)(Header.Lit.Magic), 5) != 0) {
-        return -1;
+        return 2;
     }
     if (Header.Lit.Ver.Major != 0) {
-        return -1;
+        return 3;
     }
 
     int Err = P->Resize(
@@ -54,12 +54,12 @@ static int ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, 
         Header.Lit.H
     );
     if (Err < 0) {
-        return -1;
+        return 4;
     }
 
     N = Read(H, P->Bytes(), size(P->Size()));
     if (N < 0 || usize(N) != P->Size()) {
-        return -1;
+        return 5;
     }
 
     return 0;

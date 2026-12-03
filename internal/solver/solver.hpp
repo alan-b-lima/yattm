@@ -4,12 +4,12 @@
 
 #include "vendor/integers.hpp"
 
-using Prof  = uint32;
-using Class = uint32;
-using PPC   = uint32;
-using Sem   = uint32;
-using Day   = uint32;
-using Time  = uint32;
+using Prof  = int32;
+using Class = int32;
+using PPC   = int32;
+using Sem   = int32;
+using Day   = int32;
+using Time  = int32;
 
 #define MAX_PROF  1024
 #define MAX_CLASS 1024
@@ -40,7 +40,7 @@ public:
     Schedule() {};
     ~Schedule();
 
-    void Resize(uint32 Classes, uint32 Days, uint32 Times);
+    void Resize(int32 Classes, int32 Days, int32 Times);
     void Zero();
 
     void Set(Class, Day, Time);
@@ -51,8 +51,10 @@ public:
     Time  Times() const;
 
     double SplitClasses;
-    double ProfPreference;
+    double ContiguousClasses;
     double IntervalsBetweenDays;
+    double AtLeastTwoPerAlloc;
+    double ProfPreference;
     double PPCPreference;
 
     bool At(Class, Day, Time) const;
@@ -66,7 +68,7 @@ public:
     Params() {};
     ~Params();
 
-    int Resize(uint32 Profs, uint32 Classes, uint32 PPCs, uint32 Sems, uint32 Days, uint32 Times);
+    int Resize(int32 Profs, int32 Classes, int32 PPCs, int32 Sems, int32 Days, int32 Times);
 
     byte *Bytes() const;
     usize Size() const;

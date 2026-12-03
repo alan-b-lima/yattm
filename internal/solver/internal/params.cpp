@@ -10,21 +10,21 @@
 #include "internal/solver/solver.hpp"
 
 struct pInternal {
-    uint32 NumProf;
-    uint32 NumClass;
-    uint32 NumPPC;
-    uint32 NumSem;
-    uint32 NumDay;
-    uint32 NumTime;
+    int32 NumProf;
+    int32 NumClass;
+    int32 NumPPC;
+    int32 NumSem;
+    int32 NumDay;
+    int32 NumTime;
 
-    uint32 MatWorkload;
-    uint32 MatSplit;
-    uint32 MatPreAllocated;
-    uint32 MatSlotAllowed;
-    uint32 MatInPPCSemester;
-    uint32 MatProfLectures;
-    uint32 MatProfPreference;
-    uint32 MatSlotPreference;
+    int32 MatWorkload;
+    int32 MatSplit;
+    int32 MatPreAllocated;
+    int32 MatSlotAllowed;
+    int32 MatInPPCSemester;
+    int32 MatProfLectures;
+    int32 MatProfPreference;
+    int32 MatSlotPreference;
 
     usize InUse;
     usize Size;
@@ -35,7 +35,7 @@ Params::~Params() {
     free(this->Internal);
 }
 
-int Params::Resize(uint32 P, uint32 M, uint32 C, uint32 S, uint32 D, uint32 H) {
+int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H) {
     bool WithinRange = true &&
         P < MAX_PROF  &&
         M < MAX_CLASS &&
@@ -48,21 +48,21 @@ int Params::Resize(uint32 P, uint32 M, uint32 C, uint32 S, uint32 D, uint32 H) {
         return -1;
     }
 
-    uint32 SzWorkload       = 8 * M;
-    uint32 SzSplit          = M;
-    uint32 SzPreAllocated   = M * D * H;
-    uint32 SzSlotAllowed    = C * D * H;
-    uint32 SzInPPCSemester  = C * S * M;
-    uint32 SzProfLectures   = P * M;
-    uint32 SzProfPreference = P * D;
-    uint32 SzSlotPreference = C * D * H;
+    int32 SzWorkload       = 8 * M;
+    int32 SzSplit          = M;
+    int32 SzPreAllocated   = M * D * H;
+    int32 SzSlotAllowed    = C * D * H;
+    int32 SzInPPCSemester  = C * S * M;
+    int32 SzProfLectures   = P * M;
+    int32 SzProfPreference = P * D;
+    int32 SzSlotPreference = C * D * H;
 
-    uint32 Bits =
+    int32 Bits =
         SzWorkload + SzSplit + SzPreAllocated + SzSlotAllowed +
         SzInPPCSemester + SzProfLectures + SzProfPreference + SzSlotPreference;
 
     pInternal *I    = static_cast<pInternal*>(this->Internal);
-    usize      Size = (Bits + 1)/8 + 1;
+    usize      Size = usize(Bits + 1)/8 + 1;
 
     if (I == nullptr || Size > I->Size) {
         if (I != nullptr) {
@@ -119,66 +119,66 @@ int Params::Workload(Class m) const {
 
 bool Params::Split(Class m) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatSplit +
         m
-    );
+    ));
 }
 
 bool Params::PreAllocated(Class m, Day d, Time h) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatPreAllocated
         + m*I->NumDay*I->NumTime
         + d*I->NumTime
         + h
-    );
+    ));
 }
 
 bool Params::SlotAllowed(PPC c, Day d, Time h) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatSlotAllowed +
         c*I->NumDay*I->NumTime +
         d*I->NumTime +
         h
-    );
+    ));
 }
 
 bool Params::InPPCSemester(PPC c, Sem s, Class m) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatInPPCSemester +
         c*I->NumSem*I->NumClass +
         s*I->NumClass +
         m
-    );
+    ));
 }
 
 bool Params::ProfLectures(Prof p, Class m) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatProfLectures +
         p*I->NumClass +
         m
-    );
+    ));
 }
 
 bool Params::ProfPreference(Prof p, Day d) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatProfPreference +
         p*I->NumDay +
         d
-    );
+    ));
 }
 
 bool Params::SlotPreference(PPC c, Day d, Time h) const {
     pInternal *I = static_cast<pInternal*>(this->Internal);
-    return testbit(I->Buffer,
+    return testbit(I->Buffer, uint64(
         I->MatSlotPreference +
         c*I->NumDay*I->NumTime +
         d*I->NumTime +
         h
-    );
+    ));
 }
