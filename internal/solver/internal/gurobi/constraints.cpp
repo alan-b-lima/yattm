@@ -181,6 +181,7 @@ static GRBLinExpr SoftConstraint_AtLeastTwoPerAlloc(GRBModel &M, const Params &P
             }
 
             M.addConstr(Expr + V.AuxAtLeastTwo[{ m, d }] >= 2 * V.DaySchedule[{ m, d }], "R11");
+            Aux += V.AuxAtLeastTwo[{ m, d }];
         }
     }
 
