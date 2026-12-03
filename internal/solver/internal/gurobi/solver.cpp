@@ -46,6 +46,20 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
         }
     }
 
+    for (Class m = 0; m < P.Classes(); m++) {
+        for (Day d = 0; d < P.Days(); d++) {
+            std::sprintf(Buf, "aux1%u_%s", m, Days[d]);
+            V.AuxAtLeastTwo[{ m, d }] =  M.addVar(0.0, GRB_INFINITY, 0.0, GRB_INTEGER, Buf);
+        }
+    }
+
+    for (Class m = 0; m < P.Classes(); m++) {
+        for (Day d = 0; d < P.Days(); d++) {
+            std::sprintf(Buf, "aux1%u_%s", m, Days[d]);
+            V.AuxConsecTime[{ m, d }] =  M.addVar(0.0, GRB_INFINITY, 0.0, GRB_INTEGER, Buf);
+        }
+    }
+
     Constraint_NoProfessorMultipresence(M, P, V);
     Constraint_NoClassSuperposing(M, P, V);
     Constraint_FulfillWorkload(M, P, V);
@@ -53,15 +67,19 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
     Constraint_FulfillTimeRestrictions(M, P, V);
     Constraint_LimitClassesToTwoDaysAWeek(M, P, V);
     Constraint_VariableConsistency(M, P, V);
-    Constraint_ContiguousClasses(M, P, V);
-    Constraint_unnmaned(M, P, V);
 
     GRBQuadExpr SplitClasses         = SoftConstraint_SplitClasses(P, V);
-    GRBQuadExpr ProfPreference       = SoftConstraint_ProfPreference(P, V);
+    GRBLinExpr  ContiguousClasses    = SoftConstraint_ContiguousClasses(M, P, V);
     GRBQuadExpr IntervalsBetweenDays = SoftConstraint_IntervalsBetweenDays(P, V);
-    GRBQuadExpr PPCPreference        = SoftConstraint_PCCPreference(P, V);
+    GRBLinExpr  AtLeastTwoPerAlloc   = SoftConstraint_AtLeastTwoPerAlloc(M, P, V);
+    GRBLinExpr  ProfPreference       = SoftConstraint_ProfPreference(P, V);
+    GRBLinExpr  PPCPreference        = SoftConstraint_PPCPreference(P, V);
 
-    M.setObjective(SplitClasses + ProfPreference + IntervalsBetweenDays + PPCPreference, GRB_MINIMIZE);
+    M.setObjective(
+        SplitClasses + ContiguousClasses + IntervalsBetweenDays +
+        AtLeastTwoPerAlloc + ProfPreference + PPCPreference,
+        GRB_MINIMIZE
+    );
     M.optimize();
 
     int status = M.get(GRB_IntAttr_Status);
@@ -82,8 +100,10 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
     }
 
     G->SplitClasses         = SplitClasses.getValue();
-    G->ProfPreference       = ProfPreference.getValue();
+    G->ContiguousClasses    = ContiguousClasses.getValue();
     G->IntervalsBetweenDays = IntervalsBetweenDays.getValue();
+    G->AtLeastTwoPerAlloc   = AtLeastTwoPerAlloc.getValue();
+    G->ProfPreference       = ProfPreference.getValue();
     G->PPCPreference        = PPCPreference.getValue();
 
     return 0;

@@ -6,9 +6,9 @@
 #include "internal/solver/solver.hpp"
 
 static void Constraint_NoProfessorMultipresence(GRBModel &M, const Params &P, Vars &V) {
-    for (Day d = 0; d < P.Days(); d++) {
-        for (Time h = 0; h < P.Times(); h++) {
-            for (Prof p = 0; p < P.Profs(); p++) {
+    for (Prof p = 0; p < P.Profs(); p++) {
+        for (Day d = 0; d < P.Days(); d++) {
+            for (Time h = 0; h < P.Times(); h++) {
                 GRBLinExpr Expr{};
                 bool set = false;
 
@@ -83,7 +83,7 @@ static void Constraint_FulfillTimeRestrictions(GRBModel &M, const Params &P, Var
                 if (P.InPPCSemester(c, s, m)) {
                     for (Day d = 0; d < P.Days(); d++) {
                         for (Time h = 0; h < P.Times(); h++) {
-                            if (!P.PreAllocated(m, d, h) && !P.SlotAllowed(c, d, h)) {
+                            if (!P.SlotAllowed(c, d, h)) {
                                 M.addConstr(V.Schedule[{ m, d, h }] == 0, "R5");
                             }
                         }
@@ -118,34 +118,8 @@ static void Constraint_VariableConsistency(GRBModel &M, const Params &P, Vars &V
                 Expr += V.Schedule[{ m, d, h }];
             }
 
-            M.addConstr(Expr >= V.DaySchedule[{ m, d }], "R7");
-        }
-    }
-}
-
-static void Constraint_ContiguousClasses(GRBModel &M, const Params &P, Vars &V) {
-    for (Class m = 0; m < P.Classes(); m++) {
-        for (Day d = 0; d < P.Days(); d++) {
-            GRBQuadExpr Expr{};
-            for (Time h = 0; h < P.Times() - 1; h++) {
-                GRBLinExpr Term = V.Schedule[{ m, d, h }] - V.Schedule[{ m, d, h+1 }];
-                Expr += Term * Term;
-            }
-
-            M.addQConstr(Expr <= 2, "R8");
-        }
-    }
-}
-
-static void Constraint_unnmaned(GRBModel &M, const Params &P, Vars &V) {
-    for (Class m = 0; m < P.Classes(); m++) {
-        for (Day d = 0; d < P.Days(); d++) {
-            GRBLinExpr Expr{};
-            for (Time h = 0; h < P.Times(); h++) {
-                Expr += V.Schedule[{ m, d, h }];
-            }
-
-            M.addConstr(Expr >= 2 * V.DaySchedule[{ m, d }], "R9");
+            M.addConstr(Expr <= P.Times() * V.DaySchedule[{ m, d }], "R7.1");
+            M.addConstr(Expr >= V.DaySchedule[{ m, d }], "R7.2");
         }
     }
 }
@@ -160,6 +134,54 @@ static GRBQuadExpr SoftConstraint_SplitClasses(const Params &P, Vars &V) {
 
         Expr -= P.Split(m) + 1;
         Aux += Expr * Expr;
+    }
+
+    return Aux;
+}
+
+static GRBLinExpr SoftConstraint_ContiguousClasses(GRBModel &M, const Params &P, Vars &V) {
+    GRBLinExpr  Aux{};
+    for (Class m = 0; m < P.Classes(); m++) {
+        for (Day d = 0; d < P.Days(); d++) {
+            GRBQuadExpr Expr{};
+            for (Time h = 0; h < P.Times() - 1; h++) {
+                GRBLinExpr Term = V.Schedule[{ m, d, h }] - V.Schedule[{ m, d, h+1 }];
+                Expr += Term * Term;
+            }
+            if (P.Times() > 0) {
+                Expr += V.Schedule[{ m, d, P.Times()-1 }];
+            }
+
+            M.addQConstr(Expr - V.AuxConsecTime[{ m, d }] <= 2, "R8");
+            Aux += V.AuxConsecTime[{ m, d }];
+        }
+    }
+
+    return Aux;
+}
+
+static GRBQuadExpr SoftConstraint_IntervalsBetweenDays(const Params &P, Vars &V) {
+    GRBQuadExpr Aux{};
+    for (Class m = 0; m < P.Classes(); m++) {
+        for (Day d = 0; d < P.Days() - 1; d++) {
+            Aux += V.DaySchedule[{ m, d }] * V.DaySchedule[{ m, d+1 }];
+        }
+    }
+
+    return Aux;
+}
+
+static GRBLinExpr SoftConstraint_AtLeastTwoPerAlloc(GRBModel &M, const Params &P, Vars &V) {
+    GRBLinExpr Aux{};
+    for (Class m = 0; m < P.Classes(); m++) {
+        for (Day d = 0; d < P.Days(); d++) {
+            GRBLinExpr Expr{};
+            for (Time h = 0; h < P.Times(); h++) {
+                Expr += V.Schedule[{ m, d, h }];
+            }
+
+            M.addConstr(Expr + V.AuxAtLeastTwo[{ m, d }] >= 2 * V.DaySchedule[{ m, d }], "R11");
+        }
     }
 
     return Aux;
@@ -182,18 +204,7 @@ static GRBLinExpr SoftConstraint_ProfPreference(const Params &P, Vars &V) {
     return Aux;
 }
 
-static GRBQuadExpr SoftConstraint_IntervalsBetweenDays(const Params &P, Vars &V) {
-    GRBQuadExpr Aux{};
-    for (Class m = 0; m < P.Classes(); m++) {
-        for (Day d = 0; d < P.Days() - 1; d++) {
-            Aux += V.DaySchedule[{ m, d }] * V.DaySchedule[{ m, d+1 }];
-        }
-    }
-
-    return Aux;
-}
-
-static GRBLinExpr SoftConstraint_PCCPreference(const Params &P, Vars &V) {
+static GRBLinExpr SoftConstraint_PPCPreference(const Params &P, Vars &V) {
     GRBLinExpr Aux{};
     for (PPC c = 0; c < P.PPCs(); c++) {
         for (Sem s = 0; s < P.Sems(); s++) {
