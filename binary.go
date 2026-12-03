@@ -375,7 +375,7 @@ func (b *BinForm) setSlotPreference(ppc, day, time int) {
 	setbit(
 		b.repr,
 		int(b.matSlotPreference)+
-			ppc*int(b.numDay)+int(b.numTime)+
+			ppc*int(b.numDay)*int(b.numTime)+
 			day*int(b.numTime)+
 			time,
 	)
