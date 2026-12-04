@@ -352,7 +352,13 @@ func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
 		t:     b.minTime,
 	}
 
-	return binary.Append(p, binary.LittleEndian, h)
+	p, err := binary.Append(p, binary.LittleEndian, h)
+	if err != nil {
+		return nil, err
+	}
+
+	p = append(p, b.repr...)
+	return p, nil
 }
 
 func (b BinForm) MarshalBinary() ([]byte, error) {
