@@ -9,8 +9,6 @@
 
 #include "vendor/integers.hpp"
 
-static_assert(std::endian::native == std::endian::little);
-
 typedef union {
     struct {
         uint8 Magic[5];
@@ -30,6 +28,8 @@ typedef union {
     uint8 Raw[32];
 } Header;
 
+static_assert(sizeof(Header) == sizeof(Header::Raw));
+
 static int ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, size Sz)) {
     Header Header;
     size   N;
@@ -44,6 +44,16 @@ static int ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, 
     }
     if (Header.Lit.Ver.Major != 0) {
         return 3;
+    }
+
+    if (std::endian::native == std::endian::big) {
+        Header.Lit.P =
+            ((Header.Lit.P & 0x00'FF) << 8) |
+            ((Header.Lit.P & 0xFF'00) >> 8);
+
+        Header.Lit.M =
+            ((Header.Lit.M & 0x00'FF) << 8) |
+            ((Header.Lit.M & 0xFF'00) >> 8);
     }
 
     int Err = P->Resize(
