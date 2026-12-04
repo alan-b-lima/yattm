@@ -38,13 +38,13 @@ Params::~Params() {
 
 int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H, int32 t) {
     bool WithinRange = true &&
-        P < MAX_PROF  &&
-        M < MAX_CLASS &&
-        C < MAX_PPC   &&
-        S < MAX_SEM   &&
-        D < MAX_DAY   &&
-        H < MAX_TIME  &&
-        t < MAX_TIME;
+        P <= MAX_PROF  &&
+        M <= MAX_CLASS &&
+        C <= MAX_PPC   &&
+        S <= MAX_SEM   &&
+        D <= MAX_DAY   &&
+        H <= MAX_TIME  &&
+        t <= MAX_TIME;
 
     if (!WithinRange) {
         return -1;

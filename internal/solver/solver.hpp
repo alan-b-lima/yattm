@@ -11,12 +11,12 @@ using Sem   = int32;
 using Day   = int32;
 using Time  = int32;
 
-#define MAX_PROF  1024
-#define MAX_CLASS 1024
-#define MAX_PPC   128
-#define MAX_SEM   16
-#define MAX_DAY   7
-#define MAX_TIME  16
+#define MAX_PROF  1023
+#define MAX_CLASS 1023
+#define MAX_PPC   127
+#define MAX_SEM   15
+#define MAX_DAY   6
+#define MAX_TIME  15
 
 class Solver;
 class Schedule;
