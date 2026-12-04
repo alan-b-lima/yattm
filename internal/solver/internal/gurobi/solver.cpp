@@ -49,20 +49,6 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
         }
     }
 
-    for (Class m = 0; m < P.Classes(); m++) {
-        for (Day d = 0; d < P.Days(); d++) {
-            std::sprintf(Buf, "aux1%u_%s", m, Days[d]);
-            V.AuxAtLeastTwo[{ m, d }] =  M.addVar(0.0, GRB_INFINITY, 0.0, GRB_INTEGER, Buf);
-        }
-    }
-
-    for (Class m = 0; m < P.Classes(); m++) {
-        for (Day d = 0; d < P.Days(); d++) {
-            std::sprintf(Buf, "aux2%u_%s", m, Days[d]);
-            V.AuxConsecTime[{ m, d }] =  M.addVar(0.0, GRB_INFINITY, 0.0, GRB_INTEGER, Buf);
-        }
-    }
-
     Constraint_NoProfessorMultipresence(M, P, V);
     Constraint_NoClassSuperposing(M, P, V);
     Constraint_FulfillWorkload(M, P, V);
