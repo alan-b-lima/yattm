@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"slices"
+	"unsafe"
 )
 
 const (
@@ -44,6 +44,65 @@ const (
 //   - ProfLectures:    Prof, Class          -> bool.
 //   - ProfPref:        Prof, Day            -> bool.
 //   - SlotPref:        PPC, Day, Time       -> bool.
+//
+// The binary format divided into two parts, the header and the body, the
+// header is fixed size and the body size can be determined by the header.
+//
+// The header is 32 bytes, layed out as follows, in terms of bytes:
+//
+//	//  0                   1                   2                   3
+//	//  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+//	// |  Magic  | Ver | | | P | M |C|S|D|H|t|        Reserved         |
+//	// +-+-+-+-+-+-+-+-+ | +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+//	//             +---+ | +--+
+//	//             |Flags|Crit|
+//	//             +-----+----+
+//
+// Each field means:
+//
+//   - Magic: is the magic string "YATTM", 5 bytes.
+//   - Ver: (3 bytes) is the version in Major|Minor|Patch format, Major=0, 3 bytes.
+//   - Flags: is a bitset with information about the model, described in the
+//     next section, 1 byte.
+//   - Crit: is the number of criteria used by the model, 1 byte.
+//   - P: is the number of professors, 2 bytes in little endian order.
+//   - M: is the number of classes, 2 bytes in little endian order.
+//   - C: is the number of PPCs, 1 byte.
+//   - S: is the number of semesters, 1 byte.
+//   - D: is the number of days, 1 byte.
+//   - H: is the number of time slots, 1 byte.
+//   - t: is the starting of allowed time, 1 byte.
+//   - Reserved: is reserved for future use, 13 bytes.
+//
+// The flags are 1 byte, layed out as follows, in terms of bits:
+//
+//	//  0  1  2  3  4  5  6  7  8
+//	// +--+--+--+--+--+--+--+--+--+
+//	// |fI|fO|      Reserved      |
+//	// +--+--+--+--+--+--+--+--+--+
+//
+// Each field means:
+//
+//   - fI: asserts input file, mutally exclusive with fO.
+//   - fO: asserts output file, mutally exclusive with fI.
+//   - Reserved: is reserved for future use, 6 bits.
+//
+// The body is layed out in the following order, in a bit packed manner, each
+// matrix with its respective size.
+//
+//   - Workload:       8 * M bits
+//   - Split:          M bits
+//   - PreAllocated:   M * D * H bits
+//   - SlotAllowed:    C * D * H bits
+//   - InPPCSemester:  C * S * M bits
+//   - ProfLectures:   P * M bits
+//   - ProfPreference: P * D bits
+//   - SlotPreference: C * D * H bits
+//
+// Where P, M, C, S, D, and H are the same as in the header, to be safe, the
+// arguments should upscaled to at least 32 bits before calculating body sizes,
+// as the maximum well-formed body size is 5112819, representable with 23 bits.
 type BinForm struct {
 	// num* fields are sized unsigned integers, their size is explicit in the
 	// struct. The values of the num* fields are use the determine the binary
@@ -78,6 +137,13 @@ type BinForm struct {
 	// it is used as if bit-addressable.
 	repr []byte
 }
+
+type flag = int8
+
+const (
+	isInput flag = 1 << iota
+	isOutput
+)
 
 var ErrTooMany = errors.New("too large")
 
@@ -250,63 +316,45 @@ func (b *BinForm) Init(w *WebForm) error {
 	return nil
 }
 
-// AppendBinary marshals and appends the problem into an existing byte slice.
-// See [BinForm.MarshalBinary] for the complete specification.
 func (b BinForm) AppendBinary(p []byte) ([]byte, error) {
-	p = slices.Grow(p, 32+len(b.repr))
+	type Header struct {
+		Magic    [5]uint8
+		Ver      [3]uint8
+		Flags    flag
+		Crit     uint8
+		P        uint16
+		M        uint16
+		C        uint8
+		S        uint8
+		D        uint8
+		H        uint8
+		t        uint8
+		Reserved [13]uint8
+	}
 
-	p = append(p, Name...)
-	p = append(p, Major, Minor, Patch)
+	if unsafe.Sizeof(Header{}) != 32 {
+		panic("assert: size of header != 32")
+	}
+	if len(Name) != 5 {
+		panic("assert: length of magic name != 5")
+	}
 
-	p = binary.LittleEndian.AppendUint16(p, b.numProf)
-	p = binary.LittleEndian.AppendUint16(p, b.numClass)
-	p = append(p, b.numPPC, b.numSem, b.numDay, b.numTime, b.minTime)
-	p = append(p, make([]byte, 15)...)
+	h := Header{
+		Magic: [5]uint8([]byte(Name)),
+		Ver:   [3]uint8{Major, Minor, Patch},
+		Flags: isInput,
+		P:     b.numProf,
+		M:     b.numClass,
+		C:     b.numPPC,
+		S:     b.numSem,
+		D:     b.numDay,
+		H:     b.numTime,
+		t:     b.minTime,
+	}
 
-	p = append(p, b.repr...)
-	return p, nil
+	return binary.Append(p, binary.LittleEndian, h)
 }
 
-// MarshalBinary marshals the problem into a byte slice. The format divided
-// into two parts, the header and the body, the header is fixed size and the
-// body size can be determined by the header.
-//
-// The header is 32 bytes, layed out as follows, in terms of bytes:
-//
-//	//  0                   1                   2                   3
-//	//  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-//	// |  Magic  | Ver | P | M |C|S|D|H|t|          Reserved           |
-//	// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-//
-// Each field means:
-//
-//   - Magic: is the magic string "YATTM", 5 bytes.
-//   - Ver: (3 bytes) is the version in Major|Minor|Patch format, Major=1, 3 bytes.
-//   - P: is the number of professors, 2 bytes in little endian order.
-//   - M: is the number of classes, 2 bytes in little endian order.
-//   - C: is the number of PPCs, 1 byte.
-//   - S: is the number of semesters, 1 byte.
-//   - D: is the number of days, 1 byte.
-//   - H: is the number of time slots, 1 byte.
-//   - t: is the starting of allowed time, 1 byte.
-//   - Reserved: is reserved for future use, 16 bytes.
-//
-// The body is layed out in the following order, each matrix with its
-// respective size.
-//
-//   - Workload:       8 * M bits
-//   - Split:          M bits
-//   - PreAllocated:   M * D * H bits
-//   - SlotAllowed:    C * D * H bits
-//   - InPPCSemester:  C * S * M bits
-//   - ProfLectures:   P * M bits
-//   - ProfPreference: P * D bits
-//   - SlotPreference: C * D * H bits
-//
-// Where P, M, C, S, D, and H are the same as in the header, to be safe, the
-// arguments should upscaled to at least 64 bits before calculating body sizes,
-// as results may be up to 34 bits.
 func (b BinForm) MarshalBinary() ([]byte, error) {
 	return b.AppendBinary(nil)
 }
