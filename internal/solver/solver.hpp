@@ -4,6 +4,10 @@
 
 #include "vendor/integers.hpp"
 
+#define YATTM_MAJOR 0
+#define YATTM_MINOR 0
+#define YATTM_PATCH 0
+
 using Prof  = int32;
 using Class = int32;
 using PPC   = int32;
@@ -91,5 +95,17 @@ public:
     bool SlotPreference(PPC c, Day d, Time h) const;
 };
 
-int ParamsFromFd(Params *P, int FD);
-int ParamsFromFile(Params *P, FILE *File);
+enum class Exit : int {
+    Ok,
+
+    ErrIO_ExtIOError,
+    ErrIO_BadMagic,
+    ErrIO_UnsupportedVersion,
+    ErrIO_DimsTooLarge,
+};
+
+Exit ParamsFromFd(Params *P, int FD);
+Exit ParamsFromFile(Params *P, FILE *File);
+
+Exit ScheduleToFd(const Schedule &G, int FD);
+Exit ScheduleToFile(const Schedule &G, FILE *File);
