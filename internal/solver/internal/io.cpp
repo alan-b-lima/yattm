@@ -50,6 +50,9 @@ static Exit ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf,
     if (Header.Lit.Ver.Major != 0) {
         return Exit::ErrIO_UnsupportedVersion;
     }
+    if ((Header.Lit.Flags & FLAG_INPUT) == 0) {
+        return Exit::ErrIO_NotInput;
+    }
 
     if (std::endian::native == std::endian::big) {
         Header.Lit.P =

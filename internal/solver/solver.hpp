@@ -101,6 +101,7 @@ enum class Exit : int {
     ErrIO_ExtIOError,
     ErrIO_BadMagic,
     ErrIO_UnsupportedVersion,
+    ErrIO_NotInput,
     ErrIO_DimsTooLarge,
 };
 
