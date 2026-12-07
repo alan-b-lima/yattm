@@ -5,20 +5,31 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/alan-b-lima/yattm"
 )
 
 func main() {
-	if len(os.Args) <= 2 {
-		fmt.Println("yattm <input.json> <output.yattm>")
-		return
+	var input, output string
+
+	switch len(os.Args) {
+	case 2:
+		input = os.Args[1]
+
+	case 3:
+		input, output = os.Args[1], os.Args[2]
 	}
 
-	var (
-		input  = os.Args[1]
-		output = os.Args[2]
-	)
+	if output == "" {
+		ext := filepath.Ext(input)
+		if ext != ".json" {
+			fmt.Println("yattm <input.json> [ <output.yattm> ]")
+			return
+		}
+
+		output = input[:len(input)-len(ext)] + ".yattm"
+	}
 
 	w, err := parseWeb(input)
 	if err != nil {
