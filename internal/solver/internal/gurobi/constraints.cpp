@@ -124,47 +124,49 @@ static void Constraint_VariableConsistency(GRBModel &M, const Params &P, Vars &V
     }
 }
 
-static GRBQuadExpr SoftConstraint_SplitClasses(const Params &P, Vars &V) {
-    GRBQuadExpr Aux{};
+static GRBLinExpr SoftConstraint_SplitClasses(GRBModel &M, const Params &P, Vars &V) {
+    GRBLinExpr Aux{};
     for (Class m = 0; m < P.Classes(); m++) {
         GRBLinExpr Expr{};
         for (Day d = 0; d < P.Days(); d++) {
             Expr += V.DaySchedule[{ m, d }];
         }
 
-        Expr -= P.Split(m) + 1;
-        Aux += Expr * Expr;
+        GRBVar AuxVar = M.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS);
+
+        M.addConstr(Expr - (P.Split(m)+1) <= AuxVar, "R8");
+        M.addConstr(Expr - (P.Split(m)+1) >= -AuxVar, "R8");
+        Aux += AuxVar;
     }
 
     return Aux;
 }
 
 static GRBLinExpr SoftConstraint_ContiguousClasses(GRBModel &M, const Params &P, Vars &V) {
-    GRBLinExpr  Aux{};
+    GRBLinExpr Aux{};
     for (Class m = 0; m < P.Classes(); m++) {
         for (Day d = 0; d < P.Days(); d++) {
-            GRBQuadExpr Expr{};
             for (Time h = 0; h < P.Times() - 1; h++) {
-                GRBLinExpr Term = V.Schedule[{ m, d, h }] - V.Schedule[{ m, d, h+1 }];
-                Expr += Term * Term;
-            }
-            if (P.Times() > 0) {
-                Expr += V.Schedule[{ m, d, P.Times()-1 }];
-            }
+                GRBVar AuxVar = M.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS);
 
-            M.addQConstr(Expr - V.AuxConsecTime[{ m, d }] <= 2, "R8");
-            Aux += V.AuxConsecTime[{ m, d }];
+                M.addQConstr(AuxVar <= V.Schedule[{m, d, h}], "R8");
+                M.addQConstr(AuxVar <= V.Schedule[{m, d, h+1}], "R8");
+                Aux += AuxVar;
+            }
         }
     }
 
     return Aux;
 }
 
-static GRBQuadExpr SoftConstraint_IntervalsBetweenDays(const Params &P, Vars &V) {
-    GRBQuadExpr Aux{};
+static GRBLinExpr SoftConstraint_IntervalsBetweenDays(GRBModel &M, const Params &P, Vars &V) {
+    GRBLinExpr Aux{};
     for (Class m = 0; m < P.Classes(); m++) {
         for (Day d = 0; d < P.Days() - 1; d++) {
-            Aux += V.DaySchedule[{ m, d }] * V.DaySchedule[{ m, d+1 }];
+            GRBVar AuxVar = M.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS);
+
+            M.addConstr(V.DaySchedule[{ m, d }] + V.DaySchedule[{ m, d+1 }] - AuxVar <= 1, "R10");
+            Aux += AuxVar;
         }
     }
 
@@ -180,8 +182,10 @@ static GRBLinExpr SoftConstraint_AtLeastTwoPerAlloc(GRBModel &M, const Params &P
                 Expr += V.Schedule[{ m, d, h }];
             }
 
-            M.addConstr(Expr + V.AuxAtLeastTwo[{ m, d }] >= 2 * V.DaySchedule[{ m, d }], "R11");
-            Aux += V.AuxAtLeastTwo[{ m, d }];
+            GRBVar AuxVar = M.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS);
+
+            M.addConstr(Expr + AuxVar >= 2 * V.DaySchedule[{ m, d }], "R11");
+            Aux += AuxVar;
         }
     }
 
