@@ -57,16 +57,20 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
     Constraint_LimitClassesToTwoDaysAWeek(M, P, V);
     Constraint_VariableConsistency(M, P, V);
 
-    GRBQuadExpr SplitClasses         = SoftConstraint_SplitClasses(P, V);
-    GRBLinExpr  ContiguousClasses    = SoftConstraint_ContiguousClasses(M, P, V);
-    GRBQuadExpr IntervalsBetweenDays = SoftConstraint_IntervalsBetweenDays(P, V);
-    GRBLinExpr  AtLeastTwoPerAlloc   = SoftConstraint_AtLeastTwoPerAlloc(M, P, V);
-    GRBLinExpr  ProfPreference       = SoftConstraint_ProfPreference(P, V);
-    GRBLinExpr  PPCPreference        = SoftConstraint_PPCPreference(P, V);
+    GRBLinExpr SplitClasses         = SoftConstraint_SplitClasses(M, P, V);
+    GRBLinExpr ContiguousClasses    = SoftConstraint_ContiguousClasses(M, P, V);
+    GRBLinExpr IntervalsBetweenDays = SoftConstraint_IntervalsBetweenDays(M, P, V);
+    GRBLinExpr AtLeastTwoPerAlloc   = SoftConstraint_AtLeastTwoPerAlloc(M, P, V);
+    GRBLinExpr ProfPreference       = SoftConstraint_ProfPreference(P, V);
+    GRBLinExpr PPCPreference        = SoftConstraint_PPCPreference(P, V);
 
     M.setObjective(
-        SplitClasses + ContiguousClasses + IntervalsBetweenDays +
-        AtLeastTwoPerAlloc + ProfPreference + PPCPreference,
+        10*SplitClasses +
+        -ContiguousClasses +
+        IntervalsBetweenDays +
+        AtLeastTwoPerAlloc +
+        ProfPreference +
+        PPCPreference,
         GRB_MINIMIZE
     );
     M.optimize();
