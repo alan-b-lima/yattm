@@ -9,7 +9,7 @@
 #include "internal/solver/internal/bits.cpp"
 #include "internal/solver/solver.hpp"
 
-struct pInternal {
+typedef struct {
     int32 NumProf;
     int32 NumClass;
     int32 NumPPC;
@@ -30,10 +30,12 @@ struct pInternal {
     usize InUse;
     usize Size;
     byte *Buffer;
-};
+} pInternal;
 
 Params::~Params() {
-    free(this->Internal);
+    if (this->Internal != nullptr) {
+        free(this->Internal);
+    }
 }
 
 int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H, int32 t) {
@@ -64,7 +66,7 @@ int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H, int32 t
         SzInPPCSemester + SzProfLectures + SzProfPreference + SzSlotPreference;
 
     pInternal *I    = static_cast<pInternal*>(this->Internal);
-    usize      Size = usize(Bits + 1)/8 + 1;
+    usize      Size = usize(Bits - 1)/8 + 1;
 
     if (I == nullptr || Size > I->Size) {
         if (I != nullptr) {
@@ -76,7 +78,7 @@ int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H, int32 t
             throw std::bad_alloc{};
         }
 
-        I              = (pInternal*)(M);
+        I              = static_cast<pInternal*>(M);
         I->Size        = Size;
         I->Buffer      = (byte*)(I + 1);
         this->Internal = I;
@@ -88,6 +90,7 @@ int Params::Resize(int32 P, int32 M, int32 C, int32 S, int32 D, int32 H, int32 t
     I->NumSem   = S;
     I->NumDay   = D;
     I->NumTime  = H;
+    I->MinTime  = t;
 
     I->MatWorkload       = 0;
     I->MatSplit          = I->MatWorkload       + SzWorkload;
