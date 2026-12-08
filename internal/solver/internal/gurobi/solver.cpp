@@ -68,7 +68,7 @@ int Solver::Solve(Schedule *G, const Params &P, const char *LogFile) {
         10*SplitClasses +
         -ContiguousClasses +
         IntervalsBetweenDays +
-        AtLeastTwoPerAlloc +
+        10*AtLeastTwoPerAlloc +
         ProfPreference +
         PPCPreference,
         GRB_MINIMIZE
