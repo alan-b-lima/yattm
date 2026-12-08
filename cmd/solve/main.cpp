@@ -93,7 +93,7 @@ int main(int ArgC, char *ArgV[]) {
         for (Day d = 0; d < P.Days(); d++) {
             for (Time h = 0; h < P.Times(); h++) {
                 if (G.At(m, d, h)) {
-                    std::printf(" %s:%u", Days[d], h+8);
+                    std::printf(" \033[%um%s\033[m%02u", 31+d, Days[d], h+P.MinTime());
                 }
             }
         }
