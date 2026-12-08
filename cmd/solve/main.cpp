@@ -72,10 +72,10 @@ int main(int ArgC, char *ArgV[]) {
     }
 
     Params P{};
-    int Err = ParamsFromFd(&P, Fd);
+    Exit Err = ParamsFromFd(&P, Fd);
     close(Fd);
-    if (Err != 0) {
-        std::printf("Error[%d] failed to parse parameter file\n", Err);
+    if (Err != Exit::Ok) {
+        std::printf("Error[%d] failed to parse parameter file\n", int(Err));
         return 1;
     }
 
@@ -109,4 +109,3 @@ int main(int ArgC, char *ArgV[]) {
 
     return 0;
 }
-
