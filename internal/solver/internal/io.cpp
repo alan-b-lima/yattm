@@ -36,7 +36,7 @@ typedef union {
 static_assert(sizeof(Header) == sizeof(Header::Raw));
 
 static Exit ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf, size Sz)) {
-    Header Header;
+    Header Header{};
     size   N;
 
     N = Read(H, (void*)(Header.Raw), sizeof(Header));
@@ -86,7 +86,7 @@ static Exit ParamsFromReader(Params *P, void *H, size(*Read)(void *H, void *Buf,
 }
 
 static Exit ScheduleToWriter(const Schedule &G, void *H, size(*Write)(void *H, const void *Buf, size Sz)) {
-    Header Header;
+    Header Header{};
     memset(Header.Raw, 0, sizeof(Header.Raw));
 
     memcpy(Header.Lit.Magic, "YATTM", 5);
