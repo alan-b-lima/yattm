@@ -210,7 +210,7 @@
         "COM034": {
             "ch":     4,
             "nome":   "Segurança e Auditoria de Sistemas de Informação",
-            "turmas": [{ "docente": "pellie", "divide": true }]
+            "turmas": [{ "docente": "pellie", "divide": false }]
         },
         "COMEL2": {
             "ch":     4,
